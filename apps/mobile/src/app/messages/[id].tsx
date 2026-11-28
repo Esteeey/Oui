@@ -8,6 +8,8 @@ import { Image } from 'expo-image';
 
 import {
   attachmentLabel,
+  customStickerKey,
+  isCustomSticker,
   groupRights,
   MAX_MESSAGE_LENGTH,
   QUICK_CHAT,
@@ -39,6 +41,13 @@ function presenceText(p: ConversationDetail['conversation']['presence']): string
 }
 
 /** Une conversation privée : messages, réponses, réactions, statut Envoyé / Lu. */
+/** Image à ouvrir en plein écran : une photo, ou un sticker importé par un joueur (pas ceux du pack). */
+function fullUri(a: MessageView['attachment']): string | null {
+  if (a?.kind === 'image') return mediaUri(a.media.url) ?? null;
+  if (a?.kind === 'sticker' && isCustomSticker(a.stickerId)) return mediaUri('/media/' + customStickerKey(a.stickerId)) ?? null;
+  return null;
+}
+
 export default function ConversationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { playerId } = useGameServer();
@@ -281,7 +290,7 @@ export default function ConversationScreen() {
                 accessibilityRole="button"
                 accessibilityHint="Répondre ou réagir"
                 // Photo : l'appui l'ouvre en plein écran, l'appui long garde répondre et réagir.
-                onPress={m.attachment?.kind === 'image' ? () => setViewer(mediaUri(m.attachment!.kind === 'image' ? m.attachment!.media.url : '') ?? null) : () => setSelected(selected === m.id ? null : m.id)}
+                onPress={fullUri(m.attachment) ? () => setViewer(fullUri(m.attachment)) : () => setSelected(selected === m.id ? null : m.id)}
                 onLongPress={() => setSelected(m.id)}
                 style={[
                   styles.bubble,
