@@ -19,12 +19,12 @@ create index if not exists toolbox_records_user_seq on public.toolbox_records (u
 -- Chaque écriture reçoit un nouveau numéro d'ordre : les autres appareils récupèrent tout ce qui a changé depuis leur dernier passage.
 -- Une version plus ancienne n'écrase jamais une plus récente.
 create or replace function public.toolbox_records_touch() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   if tg_op = 'UPDATE' and new.updated_at < old.updated_at then
     return old;
   end if;
-  new.server_seq := nextval('toolbox_records_seq');
+  new.server_seq := nextval('public.toolbox_records_seq');
   return new;
 end $$;
 
@@ -38,5 +38,5 @@ alter table public.toolbox_records enable row level security;
 drop policy if exists "toolbox own rows" on public.toolbox_records;
 create policy "toolbox own rows" on public.toolbox_records
   for all to authenticated
-  using (user_id = auth.uid())
-  with check (user_id = auth.uid());
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
