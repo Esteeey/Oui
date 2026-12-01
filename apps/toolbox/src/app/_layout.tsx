@@ -6,6 +6,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { listenTaps } from '@/core/notifications';
 import { loadAllStores } from '@/core/store';
+import { startSync } from '@/core/sync';
 import { colors } from '@/core/theme';
 import { modules } from '@/modules/registry';
 
@@ -15,6 +16,7 @@ export default function RootLayout() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     loadAllStores().then(async () => {
+      startSync();
       setReady(true);
       for (const m of modules) await m.init?.();
     });

@@ -26,6 +26,20 @@ hébergement statique (Netlify, Cloudflare Pages, Vercel… avec redirection de 
 Sur iPhone : Safari → Partager → « Sur l'écran d'accueil ». Les données web restent dans ce navigateur ;
 utilise Réglages → Sauvegarde / Restaurer pour passer des données d'un appareil à l'autre.
 
+## Base de données en ligne (Supabase)
+
+1. Créer un projet gratuit sur supabase.com.
+2. SQL Editor → coller `supabase/schema.sql` → Run (table `toolbox_records`, sécurité par utilisateur).
+3. Authentication → Sign In / Providers → Email activé (connexion e-mail + mot de passe).
+4. Copier `.env.example` en `.env` et y mettre l'URL du projet et la clé `anon` (Project Settings → API).
+5. Relancer l'app (ou refaire le build). Réglages → Compte et synchronisation → Créer mon compte.
+
+Fonctionnement : les données restent aussi sur l'appareil (l'app marche hors ligne). Chaque élément
+(une journée, les réglages d'un module…) est une ligne de `toolbox_records` ; les modifications partent
+2 s après, et celles des autres appareils sont récupérées au démarrage, au retour dans l'app et chaque minute.
+En cas de modification sur deux appareils, la plus récente gagne. Un nouveau module en profite automatiquement
+dès que ses données utilisent `PersistedStore` (`'map'` pour une liste d'éléments, `'doc'` pour un bloc).
+
 ## Architecture
 
 ```

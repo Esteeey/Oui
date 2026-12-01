@@ -8,7 +8,8 @@ import { exportJson, exportXlsx } from '@/core/export';
 import { restoreAll, snapshotAll, useStore } from '@/core/store';
 import { colors, font, space } from '@/core/theme';
 import { getModule, modules } from '@/modules/registry';
-import { Button, Card, Divider, Muted, Screen, Section, ToggleRow } from '@/ui';
+import { router } from 'expo-router';
+import { Button, Card, Divider, LinkRow, Muted, Screen, Section, ToggleRow } from '@/ui';
 import { confirm, notify } from '@/ui/dialogs';
 
 export default function Settings() {
@@ -41,6 +42,12 @@ export default function Settings() {
 
   return (
     <Screen title="Réglages">
+      <Section title="Compte">
+        <Card style={{ paddingVertical: space.xs }}>
+          <LinkRow icon="cloud-outline" label="Compte et synchronisation" onPress={() => router.push('/account')} />
+        </Card>
+      </Section>
+
       <Section title="Accueil">
         <Card>
           <ToggleRow label="Afficher les modules à venir" value={prefs.showPlanned} onChange={(v) => dashboardStore.set((p) => ({ ...p, showPlanned: v }))} />
@@ -67,7 +74,7 @@ export default function Settings() {
 
       <Section title="Données">
         <Card>
-          <Muted>Tout est enregistré automatiquement sur cet appareil à chaque modification. Fais une sauvegarde de temps en temps pour pouvoir la restaurer ailleurs.</Muted>
+          <Muted>Tout est enregistré automatiquement à chaque modification, sur l'appareil et, si tu es connecté, dans ta base en ligne. Le fichier de sauvegarde reste utile comme copie de secours.</Muted>
           <Button label="Exporter tout en Excel" icon="grid-outline" kind="secondary" disabled={busy}
             onPress={() => run(() => exportXlsx('toolbox', modules.flatMap((m) => (m.exportTables?.() ?? []).map((t) => ({ ...t, name: `${m.id}-${t.name}` })))))} />
           <Button label="Créer une sauvegarde (JSON)" icon="cloud-download-outline" kind="secondary" disabled={busy} onPress={() => run(() => exportJson(snapshotAll()))} />
