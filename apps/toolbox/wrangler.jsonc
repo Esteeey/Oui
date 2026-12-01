@@ -1,0 +1,10 @@
+// Hébergement de la version web sur Cloudflare Workers (fichiers statiques).
+// Déploiement : npm run deploy:web (construit dist/ puis l'envoie).
+{
+  "name": "toolbox",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
